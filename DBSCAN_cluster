@@ -1,0 +1,44 @@
+# DBSCAN Clustering on Iris Dataset
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import DBSCAN
+from sklearn.decomposition import PCA
+
+# 1. Load Iris dataset
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df['target'] = iris.target
+
+print("First 5 rows of Iris dataset:")
+print(df.head())
+
+# 2. Select features (all 4 features of Iris)
+X = df.iloc[:, :-1]
+
+# 3. Standardize data
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# 4. Apply DBSCAN
+dbscan = DBSCAN(eps=0.8, min_samples=5)
+clusters = dbscan.fit_predict(X_scaled)
+df['Cluster'] = clusters
+
+print("\nCluster labels assigned by DBSCAN:")
+print(df['Cluster'].value_counts())
+
+# 5. Reduce to 2D for visualization (PCA)
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+df['PCA1'] = X_pca[:,0]
+df['PCA2'] = X_pca[:,1]
+
+# 6. Plot clusters
+plt.figure(figsize=(8,6))
+sns.scatterplot(x="PCA1", y="PCA2", hue="Cluster", 
+                data=df, palette="Set1", s=80)
+plt.title("DBSCAN Clustering on Iris Dataset (PCA-reduced)")
+plt.show()
